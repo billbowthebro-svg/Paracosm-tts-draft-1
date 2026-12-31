@@ -41,6 +41,11 @@ const UNIVERSAL: IpaMap = {
   'ç': 'ch', h: 'h', 'ɹ': 'r', 'ɾ': 'r', 'r': 'r', 'ʁ': 'r', l: 'l', 'ɭ': 'l',
   w: 'w', j: 'y', 'ɰ': 'w', 'ʔ': "'", 'ɕ': 'sh', 'ʑ': 'zh', 'tʃ': 'ch', 'dʒ': 'j',
   'tɕ': 'ch', 'dʑ': 'j', 'ɲ': 'ny', 'ʎ': 'ly', 'c': 'k', 'ɟ': 'j', 'ɡ': 'g',
+  // non-pulmonic consonants: closest pronounceable approximation
+  'ʘ': '', 'ǀ': 't', 'ǃ': 'ts', 'ǂ': 'd', 'ǁ': 'l',
+  'ɓ': 'b', 'ɗ': 'd', 'ʄ': 'j', 'ɠ': 'g', 'ʛ': 'q',
+  'ʼ': '', 'pʼ': 'p', 'tʼ': 't', 'kʼ': 'k', 'qʼ': 'k', 'eʼ': 'e',
+  'ʍ': 'w', 'ʋ': 'v', 'ɥ': 'w', 'ɧ': 'sh', 'ʜ': '', 'ʢ': '', 'ʡ': '', 'ʀ': 'r',
   // vowels and diphthongs
   i: 'i', 'ɪ': 'i', e: 'e', 'ɛ': 'e', 'æ': 'a', 'ə': 'e', 'ɜ': 'er', 'ɝ': 'er',
   'ʌ': 'a', a: 'a', 'ɑ': 'a', 'ɒ': 'o', 'ɔ': 'o', o: 'o', 'ʊ': 'u', u: 'u',
@@ -158,7 +163,9 @@ export function mapFor(lang: string): IpaMap {
   const found =
     LANGUAGES.find((l) => l.bcp47.toLowerCase() === lang.toLowerCase()) ??
     LANGUAGES.find((l) => l.bcp47.toLowerCase().split('-')[0] === base);
-  return found ? found.map : UNIVERSAL;
+  // Layer the universal Latin fallback under the language map so every known
+  // IPA symbol gets a pronounceable spelling instead of being spelled out as a letter.
+  return found ? { ...UNIVERSAL, ...found.map } : UNIVERSAL;
 }
 
 function escapeRegExp(s: string): string {
@@ -182,6 +189,8 @@ export function ipaToSpeechText(ipa: string, lang: string, options: SpeakOptions
   const keys = Object.keys(map).sort((a, b) => b.length - a.length);
   const pattern = new RegExp(keys.map(escapeRegExp).join('|'), 'g');
   text = text.replace(pattern, (token) => map[token] ?? token);
+  // Drop any remaining IPA/diacritic glyphs so the synthesizer never spells them out letter by letter.
+  text = text.replace(/[ɐ-ʯʰ-˿̀-ͯᴐ-ᶿⱀ-Ɀǀ-ǌ]/gu, '');
   return text.replace(/\s+/g, ' ').trim();
 }
 
