@@ -12,19 +12,35 @@ interface PanelSettings {
 }
 
 /**
+ * The host may re-evaluate and remount the panel renderer on every update, which
+ * would reset React state to its initial value on each keystroke. Persist every
+ * field in a browser-global store so a remount restores the current values.
+ */
+function usePersistent<T>(key: string, initial: T): [T, (value: T) => void] {
+  const w = window as unknown as { __ipaTtsStore?: Record<string, unknown> };
+  const store = (w.__ipaTtsStore ??= {});
+  const [value, setValue] = React.useState<T>((store[key] as T | undefined) ?? initial);
+  const set = (next: T) => {
+    store[key] = next;
+    setValue(next);
+  };
+  return [value, set];
+}
+
+/**
  * Left-panel IPA speaker. Runs in the browser, so it can use the Web Speech API.
  * Preferences registered by the worker arrive via dialog `data` when the speaker
  * is opened with the keyboard shortcut.
  */
 export default function IpaSpeaker({ data, onClose }: PluginToolRenderProps) {
   const initial = (data ?? {}) as PanelSettings;
-  const [ipa, setIpa] = React.useState('/həˈloʊ wɜːld/');
-  const [lang, setLang] = React.useState(initial.lang ?? DEFAULT_LANG);
-  const [voiceURI, setVoiceURI] = React.useState('');
-  const [rate, setRate] = React.useState(initial.rate ?? 1);
-  const [pitch, setPitch] = React.useState(initial.pitch ?? 1);
-  const [volume, setVolume] = React.useState(initial.volume ?? 1);
-  const [keepBrackets, setKeepBrackets] = React.useState(initial.keepBrackets ?? false);
+  const [ipa, setIpa] = usePersistent('ipa', '/həˈloʊ wɜːld/');
+  const [lang, setLang] = usePersistent('lang', initial.lang ?? DEFAULT_LANG);
+  const [voiceURI, setVoiceURI] = usePersistent('voiceURI', '');
+  const [rate, setRate] = usePersistent('rate', initial.rate ?? 1);
+  const [pitch, setPitch] = usePersistent('pitch', initial.pitch ?? 1);
+  const [volume, setVolume] = usePersistent('volume', initial.volume ?? 1);
+  const [keepBrackets, setKeepBrackets] = usePersistent('keepBrackets', initial.keepBrackets ?? false);
   const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = React.useState(false);
   const [activeWord, setActiveWord] = React.useState(-1);
