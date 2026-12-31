@@ -46,6 +46,10 @@ const UNIVERSAL: IpaMap = {
   'ɓ': 'b', 'ɗ': 'd', 'ʄ': 'j', 'ɠ': 'g', 'ʛ': 'q',
   'ʼ': '', 'pʼ': 'p', 'tʼ': 't', 'kʼ': 'k', 'qʼ': 'k', 'eʼ': 'e',
   'ʍ': 'w', 'ʋ': 'v', 'ɥ': 'w', 'ɧ': 'sh', 'ʜ': '', 'ʢ': '', 'ʡ': '', 'ʀ': 'r',
+  'ħ': 'h', 'ɦ': 'h', 'ƒ': 'f', 'ƃ': 'b', 'ƌ': 'd', 'ƍ': 'd', 'ƕ': 'hv', 'ƞ': 'n',
+  'Ɵ': 'o', 'Ơ': 'o', 'ơ': 'o', 'ƣ': 'oy', 'Ʃ': 'sh', 'Ư': 'u', 'ư': 'u', 'Ʊ': 'u',
+  'Ʋ': 'v', 'Ƴ': 'y', 'ƶ': 'z', 'ƹ': 'zh', 'Ƽ': 'ts', 'ƽ': 'l', 'ƾ': 't', 'ƿ': 'w',
+  'ǅ': 'dz', 'ǆ': 'dz', 'ǉ': 'lj', 'ǌ': 'nj', 'ƛ': 'l', 'ƪ': '',
   // vowels and diphthongs
   i: 'i', 'ɪ': 'i', e: 'e', 'ɛ': 'e', 'æ': 'a', 'ə': 'e', 'ɜ': 'er', 'ɝ': 'er',
   'ʌ': 'a', a: 'a', 'ɑ': 'a', 'ɒ': 'o', 'ɔ': 'o', o: 'o', 'ʊ': 'u', u: 'u',
@@ -192,7 +196,7 @@ export function ipaToSpeechText(ipa: string, lang: string, options: SpeakOptions
   const pattern = new RegExp(keys.map(escapeRegExp).join('|'), 'g');
   text = text.replace(pattern, (token) => map[token] ?? token);
   // Drop any remaining IPA/diacritic glyphs so the synthesizer never spells them out letter by letter.
-  text = text.replace(/[ɐ-ʯʰ-˿̀-ͯᴐ-ᶿⱀ-Ɀǀ-ǌ]/gu, '');
+  text = text.replace(/[ɐ-ʯʰ-˿̀-ͯᴐ-ᶿⱀ-Ɀǀ-ǿƓ-ɏⱠ-Ɀ‿]/gu, '');
   return text.replace(/\s+/g, ' ').trim();
 }
 
