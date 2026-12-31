@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "ipa-tts",
   "name": "IPA Pronunciation Speaker",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Speak International Phonetic Alphabet (IPA) transcriptions aloud. Maps IPA symbols to language-specific pronunciation, picks a matching voice, highlights the word being spoken, and inserts inline speakable IPA elements into notes.",
   "engines": {
     "paracosm": ">=1.0.0 <2.0.0"

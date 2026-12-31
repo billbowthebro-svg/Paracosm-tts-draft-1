@@ -53,7 +53,7 @@ const UNIVERSAL: IpaMap = {
   // vowels and diphthongs
   i: 'i', 'ɪ': 'i', e: 'e', 'ɛ': 'e', 'æ': 'a', 'ə': 'e', 'ɜ': 'er', 'ɝ': 'er',
   'ʌ': 'a', a: 'a', 'ɑ': 'a', 'ɒ': 'o', 'ɔ': 'o', o: 'o', 'ʊ': 'u', u: 'u',
-  y: 'y', 'ʏ': 'y', 'ø': 'oe', 'œ': 'oe', 'ɶ': 'a', 'ɨ': 'i', 'ʉ': 'u',
+  y: 'y', 'ʏ': 'y', 'ø': 'oe', 'œ': 'oe', 'ɶ': 'a', 'ɨ': 'i', 'ʉ': 'u', 'ɤ': 'uh', 'ɞ': 'uh', 'ɵ': 'o', 'ɘ': 'e', 'ɚ': 'er',
   'aɪ': 'ai', 'aʊ': 'au', 'ɔɪ': 'oi', 'oʊ': 'ou', 'eɪ': 'ei', 'ɪə': 'ia',
   'eə': 'ea', 'ʊə': 'ua', 'əʊ': 'ou', 'iə': 'ia', 'uə': 'ua',
 };
@@ -197,6 +197,8 @@ export function ipaToSpeechText(ipa: string, lang: string, options: SpeakOptions
   text = text.replace(pattern, (token) => map[token] ?? token);
   // Drop any remaining IPA/diacritic glyphs so the synthesizer never spells them out letter by letter.
   text = text.replace(/[ɐ-ʯʰ-˿̀-ͯᴐ-ᶿⱀ-Ɀǀ-ǿƓ-ɏⱠ-Ɀ‿]/gu, '');
+  // isolated consonant letters get spelled out by voices; give them a vowel
+  text = text.split(/(\s|,)/).map((w) => (/^[bcdfghjklmnpqrstvwxz]$/.test(w) ? (w === 'r' ? 'er' : w === 'l' ? 'el' : w === 'm' ? 'em' : w === 'n' ? 'en' : w + 'uh') : w)).join('');
   return text.replace(/\s+/g, ' ').trim();
 }
 
