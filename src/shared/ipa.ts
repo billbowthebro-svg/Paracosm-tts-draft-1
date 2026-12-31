@@ -39,7 +39,7 @@ const UNIVERSAL: IpaMap = {
   p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'g', q: 'k', m: 'm', n: 'n', 'ŋ': 'ng',
   f: 'f', v: 'v', 'θ': 'th', 'ð': 'dh', s: 's', z: 'z', 'ʃ': 'sh', 'ʒ': 'zh', x: 'ks',
   'ç': 'ch', h: 'h', 'ɹ': 'r', 'ɾ': 'r', 'r': 'r', 'ʁ': 'r', l: 'l', 'ɭ': 'l',
-  w: 'w', j: 'y', 'ɰ': 'w', 'ʔ': "'", 'ɕ': 'sh', 'ʑ': 'zh', 'tʃ': 'ch', 'dʒ': 'j',
+  w: 'w', j: 'y', 'ɰ': 'w', 'ʔ': ', ', 'ɕ': 'sh', 'ʑ': 'zh', 'tʃ': 'ch', 'dʒ': 'j',
   'tɕ': 'ch', 'dʑ': 'j', 'ɲ': 'ny', 'ʎ': 'ly', 'c': 'k', 'ɟ': 'j', 'ɡ': 'g',
   // non-pulmonic consonants: closest pronounceable approximation
   'ʘ': '', 'ǀ': 't', 'ǃ': 'ts', 'ǂ': 'd', 'ǁ': 'l',
@@ -58,7 +58,7 @@ const UNIVERSAL: IpaMap = {
 const ENGLISH: IpaMap = {
   ...BASE_MARKS,
   'tʃ': 'ch', 'dʒ': 'j', 'ʃ': 'sh', 'ʒ': 'zh', 'θ': 'th', 'ð': 'th',
-  'ŋ': 'ng', 'ɹ': 'r', 'ɾ': 'r', r: 'r', j: 'y', 'ʔ': '',
+  'ŋ': 'ng', 'ɹ': 'r', 'ɾ': 'r', r: 'r', j: 'y', 'ʔ': ', ',
   p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'g', m: 'm', n: 'n',
   f: 'f', v: 'v', s: 's', z: 'z', h: 'h', l: 'l', w: 'w', x: 'k', 'ç': 's',
   'iː': 'ee', 'uː': 'oo', 'ɑː': 'ah', 'ɔː': 'aw', 'ɜː': 'er',
@@ -130,7 +130,7 @@ const PORTUGUESE: IpaMap = {
 const JAPANESE: IpaMap = {
   ...BASE_MARKS,
   'tɕ': 'ch', 'ʃ': 'sh', 'ɕ': 'shi', 'dʑ': 'ji', 'tʃ': 'ch', 'dʒ': 'j',
-  'ɴ': 'n', 'ɰ': 'w', 'ç': 'h', q: 't', 'ʔ': '',
+  'ɴ': 'n', 'ɰ': 'w', 'ç': 'h', q: 't', 'ʔ': ', ',
   k: 'k', g: 'g', s: 's', z: 'z', t: 't', d: 'd', n: 'n', h: 'h',
   f: 'f', b: 'b', p: 'p', m: 'm', y: 'y', r: 'r', w: 'w',
   'aː': 'aa', 'iː': 'ii', 'ɯː': 'uu', 'uː': 'uu', 'eː': 'ee', 'oː': 'oo',
@@ -186,6 +186,8 @@ export function ipaToSpeechText(ipa: string, lang: string, options: SpeakOptions
   const map = mapFor(lang);
   let text = ipa.normalize('NFC');
   if (!options.keepBrackets) text = text.replace(/[/[\]⟨⟩]/g, ' ');
+  // Vː (long vowel) -> doubled vowel, which voices read as lengthened
+  text = text.replace(/([aeiouyɑɒʌəɜɝɛɪʊøœyʏɶɔɞ])ː/g, '$1$1');
   const keys = Object.keys(map).sort((a, b) => b.length - a.length);
   const pattern = new RegExp(keys.map(escapeRegExp).join('|'), 'g');
   text = text.replace(pattern, (token) => map[token] ?? token);
