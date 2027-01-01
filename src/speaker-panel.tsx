@@ -110,7 +110,7 @@ export default function IpaSpeaker({ data, onClose }: PluginToolRenderProps) {
         onChange={(e) => setIpa(e.target.value)}
         placeholder="/həˈloʊ/"
       />
-      <TextField select fullWidth label="Language" value={lang} onChange={(e) => setLang(e.target.value)} SelectProps={{ native: true }}>
+      <TextField select fullWidth label="Language" value={lang} onChange={(e) => setLang(e.target.value)} SelectProps={{ native: true }} InputLabelProps={{ shrink: true }}>
         {languageOptions.map((l) => (
           <option key={l.bcp47} value={l.bcp47}>
             {l.label}
@@ -123,7 +123,7 @@ export default function IpaSpeaker({ data, onClose }: PluginToolRenderProps) {
         label="Voice"
         value={voiceURI}
         onChange={(e) => setVoiceURI(e.target.value)}
-        SelectProps={{ native: true }}
+        SelectProps={{ native: true }} InputLabelProps={{ shrink: true }}
       >
         <option value="">Auto (best match for language)</option>
         {voices.map((v) => (
